@@ -1,0 +1,14 @@
+{
+  "name": "Word Caller",
+  "short_name": "Word Caller",
+  "description": "Enter words and hear them spoken one by one at your chosen interval.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
