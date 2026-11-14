@@ -8,7 +8,7 @@
     words: $('words'), wordCount: $('wordCount'),
     interval: $('interval'), intervalValue: $('intervalValue'),
     rate: $('rate'), rateValue: $('rateValue'), voice: $('voice'),
-    shuffle: $('shuffle'), showWord: $('showWord'), repeatTwice: $('repeatTwice'),
+    showWord: $('showWord'), repeatTwice: $('repeatTwice'),
     startBtn: $('startBtn'), warn: $('warn'),
     bar: $('bar'), counter: $('counter'), display: $('display'), status: $('status'),
     replayBtn: $('replayBtn'), pauseBtn: $('pauseBtn'), skipBtn: $('skipBtn'), stopBtn: $('stopBtn'),
@@ -26,7 +26,6 @@
         interval: els.interval.value,
         rate: els.rate.value,
         voice: els.voice.value,
-        shuffle: els.shuffle.checked,
         showWord: els.showWord.checked,
         repeatTwice: els.repeatTwice.checked,
       }));
@@ -37,7 +36,6 @@
   if (saved.words) els.words.value = saved.words;
   if (saved.interval) els.interval.value = saved.interval;
   if (saved.rate) els.rate.value = saved.rate;
-  if (typeof saved.shuffle === 'boolean') els.shuffle.checked = saved.shuffle;
   if (typeof saved.showWord === 'boolean') els.showWord.checked = saved.showWord;
   if (typeof saved.repeatTwice === 'boolean') els.repeatTwice.checked = saved.repeatTwice;
 
@@ -57,7 +55,7 @@
   els.words.addEventListener('input', () => { updateCount(); save(); });
   els.interval.addEventListener('input', () => { updateLabels(); save(); });
   els.rate.addEventListener('input', () => { updateLabels(); save(); });
-  [els.voice, els.shuffle, els.showWord, els.repeatTwice].forEach((el) => el.addEventListener('change', save));
+  [els.voice, els.showWord, els.repeatTwice].forEach((el) => el.addEventListener('change', save));
   document.querySelectorAll('[data-int]').forEach((b) =>
     b.addEventListener('click', () => { els.interval.value = b.dataset.int; updateLabels(); save(); }));
   updateLabels();
@@ -195,11 +193,10 @@
       return;
     }
     els.warn.hidden = true;
-    if (els.shuffle.checked) {
-      for (let i = words.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [words[i], words[j]] = [words[j], words[i]];
-      }
+    // Randomize the order on every start (Fisher–Yates shuffle).
+    for (let i = words.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [words[i], words[j]] = [words[j], words[i]];
     }
     save();
     state.list = words;
