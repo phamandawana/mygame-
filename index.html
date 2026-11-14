@@ -36,6 +36,13 @@
         <button type="button" data-int="10">10s</button>
       </div>
 
+      <label for="calls" class="label">How many words to call</label>
+      <div class="calls-row">
+        <input id="calls" type="number" min="1" max="999" value="20" inputmode="numeric" />
+        <label class="row"><input type="checkbox" id="nonstop" /> Non-stop</label>
+      </div>
+      <p class="hint">Words are picked at random, so the same word can come up more than once.</p>
+
       <details class="more">
         <summary>More options</summary>
         <label class="row"><input type="checkbox" id="showWord" checked /> Show word on screen</label>
@@ -54,12 +61,13 @@
 
     <!-- PLAY SCREEN -->
     <section id="play" class="card" hidden>
-      <div class="progress"><div id="bar"></div></div>
+      <div id="progress" class="progress"><div id="bar"></div></div>
       <p id="counter" class="counter">Word 0 of 0</p>
       <div id="display" class="display">Get ready…</div>
       <p id="status" class="status">&nbsp;</p>
 
       <div class="controls">
+        <button id="backBtn" type="button" title="Previous word">⏮</button>
         <button id="replayBtn" type="button" title="Say again">🔁</button>
         <button id="pauseBtn" class="primary" type="button">⏸ Pause</button>
         <button id="skipBtn" type="button" title="Next word">⏭</button>

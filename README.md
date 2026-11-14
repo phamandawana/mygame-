@@ -9,7 +9,9 @@ speaks them one at a time with the gap you choose between words.
 - Enter any number of words, separated by commas, spaces or new lines
 - Adjustable time between words (0.5 – 20 s, plus 1/3/5/10 s quick buttons)
 - Pause / resume, replay the current word, skip to the next word
-- Words are shuffled into a new random order every time you start
+- Each word is picked at random, so the same word can come up more than once
+- Choose how many words to call, or play non-stop
+- Go back to the previous word or forward to the next
 - Options: hide the word (for spelling tests), say each word twice,
   speaking speed, voice choice
 - Remembers your words and settings

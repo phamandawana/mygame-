@@ -11,6 +11,7 @@
     showWord: $('showWord'), repeatTwice: $('repeatTwice'),
     startBtn: $('startBtn'), warn: $('warn'),
     bar: $('bar'), counter: $('counter'), display: $('display'), status: $('status'),
+    progress: $('progress'), calls: $('calls'), nonstop: $('nonstop'), backBtn: $('backBtn'),
     replayBtn: $('replayBtn'), pauseBtn: $('pauseBtn'), skipBtn: $('skipBtn'), stopBtn: $('stopBtn'),
     doneCount: $('doneCount'), doneList: $('doneList'), againBtn: $('againBtn'), editBtn: $('editBtn'),
   };
@@ -28,6 +29,8 @@
         voice: els.voice.value,
         showWord: els.showWord.checked,
         repeatTwice: els.repeatTwice.checked,
+        calls: els.calls.value,
+        nonstop: els.nonstop.checked,
       }));
     } catch (_) { /* storage unavailable */ }
   }
@@ -38,6 +41,8 @@
   if (saved.rate) els.rate.value = saved.rate;
   if (typeof saved.showWord === 'boolean') els.showWord.checked = saved.showWord;
   if (typeof saved.repeatTwice === 'boolean') els.repeatTwice.checked = saved.repeatTwice;
+  if (saved.calls) els.calls.value = saved.calls;
+  if (typeof saved.nonstop === 'boolean') els.nonstop.checked = saved.nonstop;
 
   // ---------- Word parsing ----------
   function parseWords(text) {
@@ -58,8 +63,12 @@
   [els.voice, els.showWord, els.repeatTwice].forEach((el) => el.addEventListener('change', save));
   document.querySelectorAll('[data-int]').forEach((b) =>
     b.addEventListener('click', () => { els.interval.value = b.dataset.int; updateLabels(); save(); }));
+  function updateCalls() { els.calls.disabled = els.nonstop.checked; }
+  els.calls.addEventListener('input', save);
+  els.nonstop.addEventListener('change', () => { updateCalls(); save(); });
   updateLabels();
   updateCount();
+  updateCalls();
 
   // ---------- Voices ----------
   let voices = [];
@@ -94,7 +103,7 @@
 
   // ---------- Game state ----------
   const state = {
-    list: [], index: -1, paused: false, running: false,
+    words: [], history: [], target: 0, index: -1, paused: false, running: false,
     timer: null, countdown: null, token: 0, utterance: null,
   };
 
@@ -127,12 +136,19 @@
     });
   }
 
+  // Pick any word at random. The same word may come up again, even twice in a row.
+  function randomWord() {
+    return state.words[Math.floor(Math.random() * state.words.length)];
+  }
+
   function render() {
-    const total = state.list.length;
     const n = state.index + 1;
-    els.counter.textContent = `Word ${n} of ${total}`;
-    els.bar.style.width = `${(n / total) * 100}%`;
-    const word = state.list[state.index];
+    const finite = Number.isFinite(state.target);
+    els.counter.textContent = finite ? `Word ${n} of ${state.target}` : `Word ${n}`;
+    els.progress.hidden = !finite;
+    if (finite) els.bar.style.width = `${(n / state.target) * 100}%`;
+    els.backBtn.disabled = state.index <= 0;
+    const word = state.history[state.index];
     els.display.textContent = els.showWord.checked ? word : '🔊';
     els.display.classList.remove('pulse');
     void els.display.offsetWidth; // restart animation
@@ -145,7 +161,7 @@
     synth.cancel();
     render();
     els.status.textContent = 'Listen…';
-    const word = state.list[state.index];
+    const word = state.history[state.index];
     await speak(word);
     if (els.repeatTwice.checked && token === state.token) {
       await wait(600);
@@ -157,10 +173,14 @@
 
   function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+  function atEnd() {
+    return state.index >= state.history.length - 1 && state.history.length >= state.target;
+  }
+
   function scheduleNext() {
     clearTimers();
     if (state.paused) { els.status.textContent = 'Paused'; return; }
-    if (state.index >= state.list.length - 1) {
+    if (atEnd()) {
       // last word: short pause then finish
       state.timer = setTimeout(finish, 800);
       els.status.textContent = '';
@@ -177,10 +197,18 @@
     state.timer = setTimeout(next, ms);
   }
 
+  // Move forward: replay history if we went back, otherwise pick a new random word.
   function next() {
     clearTimers();
-    if (state.index >= state.list.length - 1) { finish(); return; }
+    if (atEnd()) { finish(); return; }
+    if (state.index >= state.history.length - 1) state.history.push(randomWord());
     state.index++;
+    sayCurrent();
+  }
+
+  function back() {
+    if (state.index <= 0) return;
+    state.index--;
     sayCurrent();
   }
 
@@ -193,13 +221,10 @@
       return;
     }
     els.warn.hidden = true;
-    // Randomize the order on every start (Fisher–Yates shuffle).
-    for (let i = words.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [words[i], words[j]] = [words[j], words[i]];
-    }
     save();
-    state.list = words;
+    state.words = words;
+    state.target = els.nonstop.checked ? Infinity : Math.max(1, parseInt(els.calls.value, 10) || words.length);
+    state.history = [randomWord()];
     state.index = 0;
     state.paused = false;
     state.running = true;
@@ -209,20 +234,20 @@
     sayCurrent();
   }
 
+  // Stop shows the list of words called so far.
   function stop() {
-    state.running = false;
     state.token++;
-    clearTimers();
-    synth.cancel();
-    show('setup');
+    finish();
   }
 
   function finish() {
     state.running = false;
     clearTimers();
-    els.doneCount.textContent = state.list.length;
+    synth.cancel();
+    const called = state.history.slice(0, Math.max(state.index + 1, 0));
+    els.doneCount.textContent = called.length;
     els.doneList.innerHTML = '';
-    state.list.forEach((w) => {
+    called.forEach((w) => {
       const li = document.createElement('li');
       li.textContent = w;
       els.doneList.appendChild(li);
@@ -245,19 +270,16 @@
     }
   }
 
+  function unpause() {
+    if (state.paused) { state.paused = false; els.pauseBtn.textContent = '⏸ Pause'; }
+  }
+
   els.startBtn.addEventListener('click', start);
   els.stopBtn.addEventListener('click', stop);
   els.pauseBtn.addEventListener('click', togglePause);
-  els.skipBtn.addEventListener('click', () => {
-    if (!state.running) return;
-    if (state.paused) { state.paused = false; els.pauseBtn.textContent = '⏸ Pause'; }
-    next();
-  });
-  els.replayBtn.addEventListener('click', () => {
-    if (!state.running) return;
-    if (state.paused) { state.paused = false; els.pauseBtn.textContent = '⏸ Pause'; }
-    sayCurrent();
-  });
+  els.skipBtn.addEventListener('click', () => { if (state.running) { unpause(); next(); } });
+  els.backBtn.addEventListener('click', () => { if (state.running) { unpause(); back(); } });
+  els.replayBtn.addEventListener('click', () => { if (state.running) { unpause(); sayCurrent(); } });
   els.againBtn.addEventListener('click', start);
   els.editBtn.addEventListener('click', () => { synth && synth.cancel(); show('setup'); });
 

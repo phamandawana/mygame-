@@ -108,8 +108,15 @@ button.big { width: 100%; padding: 16px; font-size: 1.2rem; font-weight: 700; ma
 
 .status { text-align: center; margin: 0; color: var(--muted); font-size: 1.05rem; }
 
-.controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
-.controls button { padding: 14px; font-size: 1.2rem; }
+.controls { display: grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: 8px; }
+button:disabled { opacity: .4; }
+.calls-row { display: flex; align-items: center; gap: 16px; }
+.calls-row input[type="number"] {
+  width: 110px; font: inherit; font-size: 1.1rem; padding: 10px 12px;
+  border-radius: 12px; border: 2px solid var(--border); background: transparent; color: var(--text);
+}
+.calls-row input:disabled { opacity: .4; }
+.controls button { padding: 14px 6px; font-size: 1.2rem; }
 
 .done-list { margin: 0; padding-left: 28px; max-height: 40vh; overflow: auto; font-size: 1.1rem; }
 
