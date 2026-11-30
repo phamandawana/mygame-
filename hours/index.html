@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Class Hours" />
+  <title>Class Hours</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>Class Hours</h1>
+    <p class="sub" id="teacherLine">Judith</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="log" class="active" type="button">Log<small>수업 기록</small></button>
+    <button data-tab="month" type="button">Month<small>월별 합계</small></button>
+    <button data-tab="history" type="button">History<small>기록</small></button>
+    <button data-tab="places" type="button">Places<small>설정</small></button>
+  </nav>
+
+  <main>
+    <!-- LOG -->
+    <section id="tab-log" class="card">
+      <label class="label" for="logDate">Date · 날짜</label>
+      <input id="logDate" type="date" />
+
+      <div id="todayBox">
+        <p class="label">Scheduled on <span id="todayName"></span> · tap to log</p>
+        <div id="todayBtns" class="chips"></div>
+        <p id="todayNone" class="hint" hidden>No regular class on this day.</p>
+      </div>
+
+      <details class="more" id="manualBox">
+        <summary>Add other / several classes</summary>
+        <label class="label" for="logPlace">Place · 장소</label>
+        <select id="logPlace"></select>
+        <div class="two">
+          <div>
+            <label class="label" for="logMin">Length · 수업시간 (min)</label>
+            <input id="logMin" type="number" min="1" inputmode="numeric" />
+          </div>
+          <div>
+            <label class="label" for="logCount">Classes · 횟수</label>
+            <input id="logCount" type="number" min="1" max="31" value="1" inputmode="numeric" />
+          </div>
+        </div>
+        <label class="label" for="logNote">Note (optional)</label>
+        <input id="logNote" type="text" placeholder="e.g. make-up class" />
+        <button id="addBtn" class="big primary" type="button">+ Add</button>
+      </details>
+
+      <p id="toast" class="toast" hidden></p>
+
+      <h2 class="h2">Classes in <span id="logMonthName"></span></h2>
+      <ul id="sessionList" class="list"></ul>
+      <p id="sessionEmpty" class="hint" hidden>Nothing logged this month yet.</p>
+    </section>
+
+    <!-- MONTH -->
+    <section id="tab-month" class="card" hidden>
+      <div class="monthnav">
+        <button id="prevM" type="button" aria-label="Previous month">‹</button>
+        <input id="monthPick" type="month" />
+        <button id="nextM" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="tablewrap">
+        <table class="sheet">
+          <thead><tr><th>Place · 장소</th><th>수업시간</th><th>횟수</th><th>시간(분)</th></tr></thead>
+          <tbody id="monthBody"></tbody>
+          <tfoot><tr><th>Total</th><th></th><th id="monthCount"></th><th id="monthMin"></th></tr></tfoot>
+        </table>
+      </div>
+      <div class="stats">
+        <div><span id="statHours">0</span><small>hours</small></div>
+        <div><span id="statClasses">0</span><small>classes</small></div>
+        <div><span id="statPlaces">0</span><small>places</small></div>
+      </div>
+      <button id="exportMonth" class="big primary" type="button">⬇ Export month (Excel CSV)</button>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="card" hidden>
+      <h2 class="h2">Hours per month</h2>
+      <div id="chart" class="chart"></div>
+      <p id="histEmpty" class="hint" hidden>No classes logged yet.</p>
+
+      <div class="yearrow">
+        <h2 class="h2">By place in</h2>
+        <select id="yearPick"></select>
+      </div>
+      <div class="tablewrap">
+        <table class="sheet" id="yearTable"></table>
+      </div>
+      <button id="exportAll" class="big" type="button">⬇ Export all classes (CSV)</button>
+    </section>
+
+    <!-- PLACES -->
+    <section id="tab-places" class="card" hidden>
+      <label class="label" for="teacher">Teacher name</label>
+      <input id="teacher" type="text" />
+
+      <h2 class="h2">Places &amp; weekly schedule</h2>
+      <ul id="placeList" class="list"></ul>
+
+      <details class="more" id="placeForm">
+        <summary id="placeFormTitle">+ Add a place</summary>
+        <input type="hidden" id="pId" />
+        <label class="label" for="pName">Name · 이름</label>
+        <input id="pName" type="text" placeholder="e.g. 한솔" />
+        <div class="two">
+          <div>
+            <label class="label" for="pDay">Day · 요일</label>
+            <select id="pDay"></select>
+          </div>
+          <div>
+            <label class="label" for="pMin">Length (min)</label>
+            <input id="pMin" type="number" min="1" value="60" inputmode="numeric" />
+          </div>
+        </div>
+        <button id="pSave" class="big primary" type="button">Save place</button>
+        <button id="pCancel" class="big" type="button" hidden>Cancel</button>
+      </details>
+
+      <h2 class="h2">Backup</h2>
+      <p class="hint">Data is saved on this device only. Download a backup now and then.</p>
+      <button id="backupBtn" class="big" type="button">⬇ Download backup</button>
+      <label class="big filebtn">⬆ Restore backup<input id="restoreFile" type="file" accept="application/json,.json" hidden /></label>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

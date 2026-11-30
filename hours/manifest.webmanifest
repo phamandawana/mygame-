@@ -1,0 +1,14 @@
+{
+  "name": "Class Hours",
+  "short_name": "Class Hours",
+  "description": "Log classes at each daycare and see monthly teaching hours.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0fdfa",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
